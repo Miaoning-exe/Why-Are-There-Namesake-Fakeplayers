@@ -11,16 +11,18 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FakePlayerProfilesTest {
+    private final FakePlayerProfiles profiles = new FakePlayerProfiles(FakePlayerProfiles.DEFAULT_PREFIX);
+
     @Test
     void identityIsStableAcrossRealAccountIdsAndCaseVariants() {
         UUID expected = UUID.fromString("61980277-8e69-365f-95d2-a0d5056ae733");
         GameProfile real = new GameProfile(UUID.randomUUID(), "Steve");
         GameProfile other = new GameProfile(UUID.randomUUID(), "sTeVe");
-        assertEquals(expected, FakePlayerProfiles.isolate(real).getId());
-        assertEquals(expected, FakePlayerProfiles.isolate(other).getId());
+        assertEquals(expected, profiles.isolate(real).getId());
+        assertEquals(expected, profiles.isolate(other).getId());
         assertNotEquals(real.getId(), expected);
         assertNotEquals(UUID.nameUUIDFromBytes("OfflinePlayer:Steve".getBytes(StandardCharsets.UTF_8)), expected);
-        assertNotEquals(expected, FakePlayerProfiles.uuidForName("Alex"));
+        assertNotEquals(expected, profiles.uuidForName("Alex"));
     }
 
     @Test
@@ -28,7 +30,7 @@ class FakePlayerProfilesTest {
         Locale before = Locale.getDefault();
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
-            assertEquals(FakePlayerProfiles.uuidForName("ILLY"), FakePlayerProfiles.uuidForName("illy"));
+            assertEquals(profiles.uuidForName("ILLY"), profiles.uuidForName("illy"));
         } finally {
             Locale.setDefault(before);
         }
@@ -42,7 +44,7 @@ class FakePlayerProfilesTest {
         real.getProperties().put("textures", skinAndCape);
         real.getProperties().put("textures", extraTexture);
         real.getProperties().put("other", new Property("other", "metadata"));
-        GameProfile isolated = FakePlayerProfiles.isolate(real);
+        GameProfile isolated = profiles.isolate(real);
         assertEquals("Steve", isolated.getName());
         assertEquals(real.getProperties(), isolated.getProperties());
         assertNotSame(real.getProperties(), isolated.getProperties());
@@ -55,21 +57,21 @@ class FakePlayerProfilesTest {
     @Test
     void recognizesOnlyOurExactBotIdentitiesInAccountCaches() {
         GameProfile real = new GameProfile(UUID.randomUUID(), "Steve");
-        assertFalse(FakePlayerProfiles.isIsolated(real));
-        assertTrue(FakePlayerProfiles.isIsolated(FakePlayerProfiles.isolate(real)));
-        assertTrue(FakePlayerProfiles.isIsolated(new GameProfile(
-                FakePlayerProfiles.uuidForName("Steve"), "sTeVe")));
-        assertFalse(FakePlayerProfiles.isIsolated(new GameProfile(
+        assertFalse(profiles.isIsolated(real));
+        assertTrue(profiles.isIsolated(profiles.isolate(real)));
+        assertTrue(profiles.isIsolated(new GameProfile(
+                profiles.uuidForName("Steve"), "sTeVe")));
+        assertFalse(profiles.isIsolated(new GameProfile(
                 UUID.nameUUIDFromBytes("OfflinePlayer:Steve".getBytes(StandardCharsets.UTF_8)), "Steve")));
-        assertFalse(FakePlayerProfiles.isIsolated(new GameProfile(
-                FakePlayerProfiles.uuidForName("Steve"), "Alex")));
+        assertFalse(profiles.isIsolated(new GameProfile(
+                profiles.uuidForName("Steve"), "Alex")));
     }
 
     @Test
     void supportsProfilesWithoutTexturesAndRepeatedIsolation() {
         GameProfile original = new GameProfile(UUID.randomUUID(), "OfflineBot");
-        GameProfile first = FakePlayerProfiles.isolate(original);
-        GameProfile second = FakePlayerProfiles.isolate(first);
+        GameProfile first = profiles.isolate(original);
+        GameProfile second = profiles.isolate(first);
         assertTrue(first.getProperties().isEmpty());
         assertEquals(first.getId(), second.getId());
         assertEquals(original.getName(), second.getName());

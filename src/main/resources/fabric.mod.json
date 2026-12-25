@@ -7,6 +7,9 @@
   "authors": ["Miaoning"],
   "license": "MIT",
   "environment": "server",
+  "entrypoints": {
+    "server": ["dev.miaoning.wtf.NamesakeFakeplayers"]
+  },
   "mixins": ["namesake_fakeplayers.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
