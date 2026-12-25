@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.miaoning.wtf.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["EntityPlayerMPFakeMixin", "PlayerListMixin", "GameProfileInfoAccessor", "GameProfileCacheMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
